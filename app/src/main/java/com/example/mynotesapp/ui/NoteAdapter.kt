@@ -8,55 +8,43 @@ import com.example.mynotesapp.databinding.ItemNoteBinding
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
+import androidx.recyclerview.widget.DiffUtil
+import androidx.recyclerview.widget.ListAdapter
 
 class NoteAdapter(
-    private val notes: MutableList<Note>,
     private val onNoteClick: (Note) -> Unit,
     private val onDeleteClick: (Note) -> Unit
-) : RecyclerView.Adapter<NoteAdapter.NoteViewHolder>() {
+) : ListAdapter<Note, NoteAdapter.NoteViewHolder>(NoteDiffCallback()) {
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): NoteViewHolder {
         val binding = ItemNoteBinding.inflate(
-            LayoutInflater.from(parent.context),
-            parent,
-            false
+            LayoutInflater.from(parent.context), parent, false
         )
         return NoteViewHolder(binding)
     }
 
     override fun onBindViewHolder(holder: NoteViewHolder, position: Int) {
-        holder.bind(notes[position])
+        holder.bind(getItem(position))
     }
 
-    override fun getItemCount(): Int = notes.size
-
-    fun updateNotes(newNotes: List<Note>) {
-        notes.clear()
-        notes.addAll(newNotes)
-        notifyDataSetChanged()
-    }
-
-    inner class NoteViewHolder(
-        private val binding: ItemNoteBinding
-    ) : RecyclerView.ViewHolder(binding.root) {
+    inner class NoteViewHolder(private val binding: ItemNoteBinding) :
+        RecyclerView.ViewHolder(binding.root) {
 
         fun bind(note: Note) {
             binding.tvTitle.text = note.title
             binding.tvContent.text = note.content.ifEmpty { "No content" }
             binding.tvCategory.text = note.category.ifEmpty { "General" }
-
             binding.tvTimestamp.text = SimpleDateFormat(
-                "MMM dd, yyyy hh:mm a",
-                Locale.getDefault()
+                "MMM dd, yyyy  hh:mm a", Locale.getDefault()
             ).format(Date(note.timestamp))
 
-            binding.root.setOnClickListener {
-                onNoteClick(note)
-            }
-
-            binding.btnDelete.setOnClickListener {
-                onDeleteClick(note)
-            }
+            binding.root.setOnClickListener { onNoteClick(note) }
+            binding.btnDelete.setOnClickListener { onDeleteClick(note) }
         }
+    }
+
+    class NoteDiffCallback : DiffUtil.ItemCallback<Note>() {
+        override fun areItemsTheSame(oldItem: Note, newItem: Note) = oldItem.id == newItem.id
+        override fun areContentsTheSame(oldItem: Note, newItem: Note) = oldItem == newItem
     }
 }

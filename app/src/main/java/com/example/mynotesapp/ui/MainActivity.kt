@@ -45,16 +45,13 @@ class MainActivity : AppCompatActivity() {
 
     private fun setupRecyclerView() {
         adapter = NoteAdapter(
-            mutableListOf(),
             onNoteClick = { note ->
-                startActivity(
-                    Intent(this, AddEditNoteActivity::class.java).apply {
-                        putExtra("note_id", note.id)
-                        putExtra("note_title", note.title)
-                        putExtra("note_content", note.content)
-                        putExtra("note_category", note.category)
-                    }
-                )
+                val intent = Intent(this, AddEditNoteActivity::class.java)
+                intent.putExtra("note_id", note.id)
+                intent.putExtra("note_title", note.title)
+                intent.putExtra("note_content", note.content)
+                intent.putExtra("note_category", note.category)
+                startActivity(intent)
             },
             onDeleteClick = { note ->
                 AlertDialog.Builder(this)
@@ -99,8 +96,7 @@ class MainActivity : AppCompatActivity() {
 
     private fun setupObservers() {
         viewModel.filteredNotes.observe(this) { notes ->
-            adapter.updateNotes(notes)
-
+            adapter.submitList(notes)
             binding.tvEmpty.visibility =
                 if (notes.isEmpty()) View.VISIBLE else View.GONE
         }
